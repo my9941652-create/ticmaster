@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TicMaster — Premium Tic Tac Toe Game</title>
+  <meta name="description" content="Experience TicMaster, a premium Tic Tac Toe game. Play local multiplayer or challenge the unbeatable Minimax AI. Features beautiful glassmorphism design, dark mode, audio synth, and scoreboard tracking.">
+  
+  <!-- Font import (Inter & Outfit) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Modern CSS link -->
+  <link rel="stylesheet" href="index.css">
+
+  <!-- FOUC prevention for light/dark theme -->
+  <meta name="color-scheme" content="light dark">
+  <script>
+    {
+      const colorScheme = localStorage.getItem("color-scheme");
+      if (colorScheme) {
+        document.querySelector('meta[name="color-scheme"]').content = colorScheme;
+        document.documentElement.setAttribute('data-theme', colorScheme);
+      } else {
+        // Default to dark mode for rich aesthetics if system preference is not set
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const defaultTheme = systemDark ? 'dark' : 'dark'; // Let's default to dark for premium look
+        document.documentElement.setAttribute('data-theme', defaultTheme);
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- Dynamic Glowing Background Orbs -->
+  <div class="bg-glow-container" aria-hidden="true">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+  </div>
+
+  <!-- Header Controls -->
+  <header class="app-header">
+    <div class="header-logo">
+      <span class="logo-icon">🎮</span>
+      <span class="logo-text">Tic<span class="text-accent">Master</span></span>
+    </div>
+    
+    <button id="themeToggle" class="theme-toggle-btn" aria-label="Toggle light/dark theme" title="Toggle Theme">
+      <!-- Light mode icon (Sun) -->
+      <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+      <!-- Dark mode icon (Moon) -->
+      <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Main Application Container -->
+  <main class="app-container">
+    
+    <!-- 1. START SCREEN -->
+    <section id="startScreen" class="screen active">
+      <div class="hero-section">
+        <h1 class="hero-title">Tic<span class="text-accent">Master</span></h1>
+        <p class="hero-subtitle">Developed by <span class="developer-name">Mahendra Yadav</span></p>
+      </div>
+
+      <div class="glass-card config-card">
+        <h2 class="section-title">Select Game Setup</h2>
+        
+        <!-- Game Mode Selection Tabs -->
+        <div class="mode-select-container">
+          <button id="modeMultiplayer" class="mode-tab active" data-mode="multiplayer">
+            <span class="tab-icon">👥</span>
+            <span class="tab-label">VS Player</span>
+          </button>
+          <button id="modeComputer" class="mode-tab" data-mode="computer">
+            <span class="tab-icon">🤖</span>
+            <span class="tab-label">VS Computer</span>
+          </button>
+        </div>
+
+        <!-- Name Inputs Container -->
+        <div class="inputs-container">
+          <div class="input-group">
+            <label for="player1Input" id="player1Label">Player 1 (X) Name</label>
+            <input type="text" id="player1Input" placeholder="Enter name" maxlength="15" value="Player X">
+          </div>
+          
+          <div id="player2InputGroup" class="input-group">
+            <label for="player2Input">Player 2 (O) Name</label>
+            <input type="text" id="player2Input" placeholder="Enter name" maxlength="15" value="Player O">
+          </div>
+        </div>
+
+        <!-- Difficulty Settings (shown only in VS Computer mode) -->
+        <div id="difficultyContainer" class="difficulty-container hidden">
+          <span class="difficulty-title">AI Difficulty</span>
+          <div class="difficulty-options">
+            <button class="diff-btn active" data-diff="easy" id="diffEasy">
+              <span class="diff-dot easy"></span>
+              Easy
+            </button>
+            <button class="diff-btn" data-diff="medium" id="diffMedium">
+              <span class="diff-dot medium"></span>
+              Medium
+            </button>
+            <button class="diff-btn" data-diff="hard" id="diffHard">
+              <span class="diff-dot hard"></span>
+              Unbeatable
+            </button>
+          </div>
+        </div>
+
+        <!-- Start Game CTA Button -->
+        <button id="startGameBtn" class="cta-btn primary-btn">
+          <span>Start Match</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="btn-arrow">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Quick Stats / History Summary (Start Screen) -->
+      <div id="startScreenStats" class="glass-card stats-summary-card">
+        <h3>Current Standing</h3>
+        <div class="quick-stats-grid">
+          <div class="quick-stat-box">
+            <span class="stat-num" id="totalWinsCount">0</span>
+            <span class="stat-label">Total Matches</span>
+          </div>
+          <div class="quick-stat-box">
+            <span class="stat-num" id="aiStreakCount">0</span>
+            <span class="stat-label">AI Streak</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GAMEPLAY SCREEN -->
+    <section id="gameScreen" class="screen">
+      <!-- Top Action Bar -->
+      <div class="game-action-bar">
+        <button id="backToMenuBtn" class="action-btn text-btn">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="action-icon">
+            <line x1="19" y1="12" x2="5" y2="12"></line>
+            <polyline points="12 19 5 12 12 5"></polyline>
+          </svg>
+          Menu
+        </button>
+
+        <div class="current-mode-badge" id="gameModeBadge">VS Player</div>
+
+        <button id="audioToggleBtn" class="action-btn icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+          <svg class="audio-on-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          </svg>
+          <svg class="audio-off-icon hidden" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <line x1="23" y1="9" x2="17" y2="15"></line>
+            <line x1="17" y1="9" x2="23" y2="15"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Scoreboard Cards -->
+      <div class="scoreboard-container">
+        <!-- Player 1 Card -->
+        <div class="score-card active" id="scoreCard1">
+          <div class="card-glow"></div>
+          <div class="player-info">
+            <span class="player-symbol symbol-x">X</span>
+            <span class="player-name" id="scoreName1">Player X</span>
+          </div>
+          <span class="player-score" id="scoreVal1">0</span>
+        </div>
+
+        <!-- Draws Card -->
+        <div class="score-card draw-card" id="scoreCardDraw">
+          <div class="player-info">
+            <span class="player-symbol symbol-draw">🤝</span>
+            <span class="player-name">Draws</span>
+          </div>
+          <span class="player-score" id="scoreValDraw">0</span>
+        </div>
+
+        <!-- Player 2 / AI Card -->
+        <div class="score-card" id="scoreCard2">
+          <div class="card-glow"></div>
+          <div class="player-info">
+            <span class="player-symbol symbol-o">O</span>
+            <span class="player-name" id="scoreName2">Player O</span>
+          </div>
+          <span class="player-score" id="scoreVal2">0</span>
+        </div>
+      </div>
+
+      <!-- Turn Status & Announcements -->
+      <div class="turn-status-container">
+        <p class="turn-indicator" id="turnIndicator">It's <span id="turnPlayerName">Player X</span>'s turn</p>
+      </div>
+
+      <!-- 3x3 Game Board Grid -->
+      <div class="board-wrapper">
+        <div class="game-board" id="board" role="grid" aria-label="Tic Tac Toe Game Grid">
+          <button class="grid-cell" data-index="0" role="gridcell" aria-label="Cell Row 1, Column 1, Empty"></button>
+          <button class="grid-cell" data-index="1" role="gridcell" aria-label="Cell Row 1, Column 2, Empty"></button>
+          <button class="grid-cell" data-index="2" role="gridcell" aria-label="Cell Row 1, Column 3, Empty"></button>
+          <button class="grid-cell" data-index="3" role="gridcell" aria-label="Cell Row 2, Column 1, Empty"></button>
+          <button class="grid-cell" data-index="4" role="gridcell" aria-label="Cell Row 2, Column 2, Empty"></button>
+          <button class="grid-cell" data-index="5" role="gridcell" aria-label="Cell Row 2, Column 3, Empty"></button>
+          <button class="grid-cell" data-index="6" role="gridcell" aria-label="Cell Row 3, Column 1, Empty"></button>
+          <button class="grid-cell" data-index="7" role="gridcell" aria-label="Cell Row 3, Column 2, Empty"></button>
+          <button class="grid-cell" data-index="8" role="gridcell" aria-label="Cell Row 3, Column 3, Empty"></button>
+
+          <!-- Winning stroke layer for line highlighting -->
+          <div class="winning-line" id="winningLine"></div>
+        </div>
+      </div>
+
+      <!-- Gameplay Settings & Controls -->
+      <div class="gameplay-controls">
+        <button id="resetBoardBtn" class="control-btn secondary-btn" title="Clear board and start next match">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon">
+            <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"></path>
+          </svg>
+          Restart Round
+        </button>
+        
+        <button id="resetStatsBtn" class="control-btn danger-btn" title="Reset all score values to zero">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="control-icon">
+            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+          </svg>
+          Reset Scores
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 3. MODAL DIALOGS -->
+  <!-- Winner Announcement Modal -->
+  <dialog id="resultDialog" class="glass-modal" closedby="any" aria-labelledby="dialogTitle">
+    <div class="modal-content">
+      <div class="result-badge-container">
+        <!-- Dynamic emoji/badge will be populated by JS -->
+        <span id="resultBadge" class="result-emoji">🏆</span>
+      </div>
+      <h2 id="dialogTitle" class="modal-title">Match Finished!</h2>
+      <p id="resultText" class="modal-desc">Player X has won the match!</p>
+      
+      <div class="modal-actions">
+        <button id="playAgainBtn" class="cta-btn primary-btn">
+          Play Again
+        </button>
+        <button id="modalMainMenuBtn" class="cta-btn secondary-btn">
+          Back to Menu
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Footer Info -->
+  <footer class="app-footer">
+    <p>TicMaster © 2026 | Developed by Mahendra Yadav</p>
+  </footer>
+
+  <!-- Main JavaScript File -->
+  <script src="index.js" defer></script>
+</body>
+</html>
